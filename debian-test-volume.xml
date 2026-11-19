@@ -1,0 +1,14 @@
+<volume>
+  <name>debian-test.img</name>
+  <capacity unit='GiB'>40</capacity>
+  <allocation unit='GiB'>40</allocation>
+  <target>
+    <path>/opt/yantrave-debian/yantrave/vms/debian-test.img</path>
+    <format type='raw'/>
+    <permissions>
+      <mode>0644</mode>
+      <owner>1000</owner>
+      <group>1000</group>
+    </permissions>
+  </target>
+</volume>

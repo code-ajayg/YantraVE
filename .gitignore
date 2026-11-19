@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.env
+.venv
+env/
+venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Runtime logs
+logs/*.log
+*.log
+
+# VM disk images and runtime state (do not commit VM images)
+vms/*.img
+vms/*.sock
+vms/console.log
+vms/qemu-stdout.log
+OVMF_VARS.fd
+
+# Frontend build artifacts
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets and certificates
+*.key
+*.crt
+*.pem
+*.secret
+/etc/yantrave/jwt_secret
+
+# Temporary files
+.tmp/
+*.tmp
+/tmp/kilo/
+
+# Initrd extraction work (build artifact, not source)
+initrd-work/
+iso-mount/
+rootfs/
+
+# VM configuration files at project root (not source code)
+debian-test-volume.xml
+debian-test.xml
