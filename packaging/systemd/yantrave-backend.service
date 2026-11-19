@@ -1,0 +1,50 @@
+[Unit]
+Description=YantraVE Backend API
+Documentation=file:///opt/yantrave-debian/yantrave/docs/D11_BACKEND_ARCHITECTURE.md
+Wants=network-online.target libvirtd.service libvirtd.socket
+After=network-online.target libvirtd.service libvirtd.socket
+Requires=libvirtd.socket
+
+[Service]
+Type=simple
+User=yantrave
+Group=yantrave
+SupplementaryGroups=kvm libvirt
+WorkingDirectory=/opt/yantrave-debian/yantrave
+EnvironmentFile=/etc/yantrave/yantrave.env
+ExecStart=/usr/bin/python3 -m gunicorn \
+    --bind 127.0.0.1:8443 \
+    --workers 2 \
+    --worker-class sync \
+    --timeout 30 \
+    --graceful-timeout 10 \
+    --access-logfile /var/log/yantrave/access.log \
+    --error-logfile /var/log/yantrave/error.log \
+    --pid /run/yantrave/gunicorn.pid \
+    backend.wsgi:app
+KillSignal=SIGTERM
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=5
+StartLimitBurst=5
+StartLimitIntervalSec=60
+# Persistent logs
+StandardOutput=append:/var/log/yantrave/stdout.log
+StandardError=append:/var/log/yantrave/stderr.log
+SyslogIdentifier=yantrave-backend
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/var/log/yantrave /run/yantrave /opt/yantrave-debian/yantrave/logs /opt/yantrave-debian/yantrave/vms /var/lib/yantrave
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_INET AF_UNIX
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

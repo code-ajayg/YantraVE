@@ -1,34 +1,66 @@
-# Secrets and local configuration
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-*.p12
-*.pfx
-secrets/
-credentials/
-*.secret
-
 # Python
 __pycache__/
 *.py[cod]
+*$py.class
 *.pyo
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-.tox/
-.nox/
+*.so
+.Python
+.env
+.env.*
+!.env.example
 .venv/
 venv/
 ENV/
+pip-log.txt
+pip-delete-this-directory.txt
 *.egg-info/
 dist/
 build/
 
-# Node / Next.js
+# pytest
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Runtime logs
+logs/
+logs/*.log
+*.log
+tmp/
+temp/
+*.pid
+*.sock
+
+# VM disk images and runtime state (do not commit VM images)
+vms/
+vms/*.img
+vms/*.sock
+vms/console.log
+vms/qemu-stdout.log
+OVMF_VARS.fd
+*.qcow
+*.qcow2
+*.raw
+*.vmdk
+*.vdi
+*.ova
+*.ovf
+*.fd
+*.vma
+images/
+artifacts/
+
+# Frontend build artifacts
 node_modules/
 .next/
 out/
@@ -37,29 +69,11 @@ out/
 .eslintcache
 *.tsbuildinfo
 
-# Runtime state and logs
-*.log
-logs/
-tmp/
-temp/
-*.pid
-*.sock
-
-# Virtual machines, disks, and installer media
-*.qcow
-*.qcow2
-*.raw
-*.img
-*.vmdk
-*.vdi
+# Installer media and VM disk images
 *.iso
-*.ova
-*.ovf
-*.fd
-*.vma
-vms/
-images/
-artifacts/
+
+# Downloads directory (large installer ISOs)
+frontend/public/downloads/
 
 # Backups and archives
 backups/
@@ -72,6 +86,59 @@ backup/
 *.zip
 *.7z
 
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets and certificates
+*.key
+*.crt
+*.pem
+*.p12
+*.pfx
+*.secret
+secrets/
+credentials/
+/etc/yantrave/jwt_secret
+
+# Environment files and secrets
+.env
+.env.*
+
+# SQLite database files and sidecars
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+*-journal
+
+# Temporary files
+.tmp/
+*.tmp
+/tmp/kilo/
+
+# Initrd extraction work (build artifact, not source)
+initrd-work/
+iso-mount/
+rootfs/
+
+# VM configuration files at project root (not source code)
+debian-test-volume.xml
+debian-test.xml
+
+# Local test and generated data
+.pytest_cache/
+.coverage.*
+reports/generated/
+
 # Editors and OS files
 .vscode/
 .idea/
@@ -79,8 +146,3 @@ backup/
 Thumbs.db
 *.swp
 *.swo
-
-# Local test and generated data
-.pytest_cache/
-.coverage.*
-reports/generated/
