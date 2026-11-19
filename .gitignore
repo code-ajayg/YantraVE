@@ -1,0 +1,86 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+*.secret
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.venv/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.turbo/
+.npm/
+.eslintcache
+*.tsbuildinfo
+
+# Runtime state and logs
+*.log
+logs/
+tmp/
+temp/
+*.pid
+*.sock
+
+# Virtual machines, disks, and installer media
+*.qcow
+*.qcow2
+*.raw
+*.img
+*.vmdk
+*.vdi
+*.iso
+*.ova
+*.ovf
+*.fd
+*.vma
+vms/
+images/
+artifacts/
+
+# Backups and archives
+backups/
+backup/
+*.bak
+*.backup
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Local test and generated data
+.pytest_cache/
+.coverage.*
+reports/generated/
