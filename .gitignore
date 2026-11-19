@@ -57,6 +57,41 @@ Thumbs.db
 *.secret
 /etc/yantrave/jwt_secret
 
+# Environment files and secrets
+.env
+.env.*
+
+# SQLite database files and sidecars
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+*-journal
+
+# Installer media and VM disk images
+*.iso
+*.qcow
+*.qcow2
+*.raw
+*.vmdk
+*.vdi
+*.ova
+*.ovf
+*.fd
+
+# Downloads directory (large installer ISOs)
+frontend/public/downloads/
+
+# Backups and archives
+*.bak
+*.backup
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+
 # Temporary files
 .tmp/
 *.tmp

@@ -16,7 +16,7 @@ import {
   Code2, KeyRound, Plus, Copy, Check, Trash2, ShieldCheck, Terminal, BookOpen, Braces,
 } from "lucide-react";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8080/api/v1";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE || "/api";
 
 type MethodFilter = "all" | ApiEndpoint["method"];
 const METHODS: MethodFilter[] = ["all", "GET", "POST", "PUT", "PATCH", "DELETE"];

@@ -35,7 +35,7 @@ export default function LoginPage() {
         return;
       }
 
-      const res = await fetch(`${api.backendAvailable() ? (process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8443/api") : ""}/auth/login`, {
+      const res = await fetch(`${api.backendAvailable() ? (process.env.NEXT_PUBLIC_API_BASE || "/api") : ""}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: username.trim(), password }),
@@ -136,7 +136,7 @@ export default function LoginPage() {
         </CardContent>
         <CardFooter className="flex flex-col space-y-2 text-center">
           <p className="text-xs text-slate-500">
-            API base: <code>http://127.0.0.1:8443/api</code>
+            API base: <code>/api</code>
           </p>
         </CardFooter>
       </Card>

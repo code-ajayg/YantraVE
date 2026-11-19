@@ -42,6 +42,9 @@ AUDIT_LOG_PATH = os.environ.get(
     os.path.join(_WORKSPACE_ROOT, "logs", "audit.log"),
 )
 
+# Persistent user database path
+USER_DB_PATH = os.environ.get("YANTRAVE_USER_DB_PATH", "/var/lib/yantrave/users.db")
+
 # CORS origins (dashboard origin)
 _CORS_ORIGINS_ENV = os.environ.get("YANTRAVE_CORS_ORIGINS", "")
 CORS_ORIGINS: List[str] = (

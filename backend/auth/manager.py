@@ -1,8 +1,9 @@
 """Authentication and authorization module.
 
 Provides JWT-based authentication, role-based access control (RBAC),
-and input validation. Users and roles are stored in memory (MVP).
-Privileged operations (VM create/delete/force-stop) require admin role.
+and input validation. User accounts are stored in a persistent SQLite
+database (`backend/auth/user_db.py`) so credentials survive service
+restarts and host reboots.
 
 Security:
 - JWT signing secret is loaded from protected configuration (environment
@@ -12,8 +13,10 @@ Security:
   initialization reads from YANTRAVE_ADMIN_PASSWORD or generates a
   one-time secret written to stderr only.
 - Passwords are hashed with bcrypt.
-- Token expiry and validation are enforced.
-- All privileged operations are audited by the API layer.
+- Token expiry and signature verification are enforced.
+- Privileged operations require authorization.
+- Public registration never creates an administrator.
+- Audit logging does not expose secrets.
 """
 
 import bcrypt
@@ -24,8 +27,10 @@ import secrets
 import sys
 import time
 from pathlib import Path
-from typing import Dict, Any, Optional, Set
+from typing import Any, Dict, Optional, Set
 from functools import wraps
+
+from .user_db import UserDatabase
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +45,9 @@ JWT_SECRET_FILE = "/etc/yantrave/jwt_secret"
 ROLE_ADMIN = "admin"
 ROLE_OPERATOR = "operator"
 ROLE_VIEWER = "viewer"
+
+# Least-privileged role for public registration
+REGISTRATION_DEFAULT_ROLE = ROLE_VIEWER
 
 # Role hierarchy: which roles can perform which actions
 ROLE_PERMISSIONS: Dict[str, Set[str]] = {
@@ -146,28 +154,34 @@ def _load_admin_password() -> Optional[str]:
 
 
 class AuthManager:
-    """Manages user authentication, JWT tokens, and RBAC."""
+    """Manages user authentication, JWT tokens, and RBAC with persistent storage."""
 
-    def __init__(self, auto_seed_admin: bool = True):
+    def __init__(self, auto_seed_admin: bool = True, db_path: Optional[str] = None):
         # Load signing secret at construction; fails fast if unavailable.
         self._jwt_secret: str = _load_jwt_secret()
 
-        # In-memory user store: username -> {password_hash, role}
-        # MVP: users are seeded on first run and can be registered via API.
-        self._users: Dict[str, Dict[str, Any]] = {}
-        self._seeded = False
+        # Resolve the user database path: parameter > env var > default.
+        if db_path is None:
+            db_path = os.environ.get("YANTRAVE_USER_DB_PATH", None)
+
+        # Persistent user database (survives restarts and reboots)
+        self._db = UserDatabase(db_path=db_path)
+
+        # Seed the default administrator only when no administrator exists.
         if auto_seed_admin:
             self._seed_default_user()
 
     def _seed_default_user(self):
-        """Seed the default admin user on first run.
+        """Seed the default admin user only when no administrator exists.
 
         The admin password is read from YANTRAVE_ADMIN_PASSWORD. If not
         configured, a secure random password is generated once and written
-        to stderr (never to any log file).
+        to stderr (never to any log file). The password is NOT regenerated
+        on subsequent restarts because the user already persists in the DB.
         """
-        if self._users:
-            return  # Users already exist; do not overwrite
+        if self._db.admin_exists():
+            logger.info("Administrator already exists; skipping default user seed")
+            return
 
         admin_password = _load_admin_password()
         generated = False
@@ -186,32 +200,46 @@ class AuthManager:
             )
 
         pw_hash = bcrypt.hashpw(admin_password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
-        self._users["admin"] = {
-            "password_hash": pw_hash,
-            "role": ROLE_ADMIN,
-        }
-        self._seeded = True
-        logger.info("Seeded default admin user (first-run initialization)")
+        user_id = self._db.create_user("admin", pw_hash, ROLE_ADMIN, enabled=True)
+        if user_id is None:
+            logger.warning("Failed to seed default admin user: username may already exist")
+        else:
+            logger.info("Seeded default admin user (first-run initialization)")
 
-    def register_user(self, username: str, password: str, role: str = ROLE_VIEWER) -> bool:
-        """Register a new user. Returns False if user already exists."""
-        if username in self._users:
+    def register_user(
+        self, username: str, password: str, role: str = REGISTRATION_DEFAULT_ROLE
+    ) -> bool:
+        """Register a new user. Returns False if user already exists.
+
+        Public registration is restricted to the least-privileged role
+        (viewer by default). The caller must explicitly request admin or
+        operator roles through an authenticated admin path; this method
+        never escalates privileges based on request parameters.
+        """
+        if self._db.user_exists(username):
             return False
         if role not in ROLE_PERMISSIONS:
             raise ValueError(f"Invalid role: {role}")
+
+        # Public registration is never allowed to create administrators.
+        # Force the registration default role regardless of caller input.
+        effective_role = REGISTRATION_DEFAULT_ROLE
+
         pw_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
-        self._users[username] = {
-            "password_hash": pw_hash,
-            "role": role,
-        }
-        logger.info("Registered user: %s (role=%s)", username, role)
+        user_id = self._db.create_user(username, pw_hash, effective_role, enabled=True)
+        if user_id is None:
+            return False
+        logger.info("Registered user: %s (role=%s)", username, effective_role)
         return True
 
     def authenticate(self, username: str, password: str) -> Optional[str]:
         """Authenticate a user and return a JWT token on success."""
-        user = self._users.get(username)
+        user = self._db.get_user(username)
         if user is None:
             logger.warning("Authentication failed: unknown user %s", username)
+            return None
+        if not user["enabled"]:
+            logger.warning("Authentication failed: disabled user %s", username)
             return None
         if not bcrypt.checkpw(password.encode("utf-8"), user["password_hash"].encode("utf-8")):
             logger.warning("Authentication failed: wrong password for user %s", username)

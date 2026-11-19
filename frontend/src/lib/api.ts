@@ -3,7 +3,7 @@ import type {
   Task, Alert, DashboardMetrics, ApiResponse, Snapshot, MonitoringEvent,
 } from "./types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "http://127.0.0.1:8443/api";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE || "/api";
 
 let _sessionToken: string | null = null;
 let _csrfToken: string | null = null;

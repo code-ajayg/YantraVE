@@ -12,6 +12,13 @@ import sys
 # AuthManager at module load time).
 os.environ.setdefault("YANTRAVE_JWT_SECRET", "test-jwt-secret-for-integration-tests-only")
 os.environ.setdefault("YANTRAVE_ADMIN_PASSWORD", "test-admin-password-123")
+# Use a temporary user database for integration tests to avoid polluting
+# the production user database.
+import tempfile
+_user_db_fd, _user_db_path = tempfile.mkstemp(suffix=".db")
+os.close(_user_db_fd)
+os.unlink(_user_db_path)
+os.environ["YANTRAVE_USER_DB_PATH"] = _user_db_path
 
 import json
 
